@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>밸런스 게임 OOC 변환</title>
+<meta name="claude:search" content="캐릭터 채팅용 OOC 변환 사이트. OOC로 캐릭터에게 둘 중 하나를 고르는 밸런스 게임 질문과 답, 고른 이유, 반응 대사를 받아 붙여넣으면 코랄 A와 블루 B가 맞서는 깔끔한 게임판이 돼요. 내가 먼저 고르면 캐릭터의 선택과 이유가 공개되고, 끝나면 통한 개수와 한마디가 나와요. 문제 카드나 결과 카드를 PNG로, 전체 게임을 움직이는 GIF로 저장할 수 있어요. This or that, A vs B 게임.">
+<meta name="description" content="캐릭터 채팅용 밸런스 게임 OOC 변환기. OOC를 복사해 보내고, 받은 답을 붙여넣으면 A vs B 게임판과 PNG·GIF 카드가 돼요.">
+<meta property="og:title" content="밸런스 게임 OOC 변환">
+<meta property="og:description" content="캐릭터가 낸 둘 중 하나, 같이 골라 봐요.">
+<meta name="theme-color" content="#f5f3f0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='2' y='8' width='24' height='32' rx='10' fill='%23f2556a'/%3E%3Crect x='22' y='8' width='24' height='32' rx='10' fill='%233f7ff0'/%3E%3Ccircle cx='24' cy='24' r='9' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="head">
+  <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><rect x="2" y="8" width="24" height="32" rx="10" fill="#f2556a"/><rect x="22" y="8" width="24" height="32" rx="10" fill="#3f7ff0"/><circle cx="24" cy="24" r="9" fill="#fff"/><path d="M19.4 21l2 6 2-6M28.6 21.8c-.5-.6-1.2-.9-1.9-.9-1 0-1.7.5-1.7 1.3 0 1.9 4 1 4 3.2 0 .9-.8 1.6-2.1 1.6-.9 0-1.6-.3-2-.9" fill="none" stroke="#1f1b22" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div>
+    <h1>밸런스 게임</h1>
+    <p>캐릭터가 낸 둘 중 하나, 같이 골라 봐요.</p>
+  </div>
+  <div class="tools">
+    <div class="band" id="band" hidden><span>예시 게임이에요</span><button type="button" class="btn sm main" id="btn-mine">내 게임 보기</button></div>
+    <button type="button" class="btn sm ghost" id="btn-sample" hidden>예시 게임</button>
+    <button type="button" class="btn sm ghost" id="btn-wipe" hidden>모두 지우기</button>
+  </div>
+</header>
+
+<div class="layout">
+ <aside class="side card">
+  <section class="step" aria-labelledby="h-set">
+    <h2 id="h-set"><span class="num">1</span>질문 주문</h2>
+    <div class="seg" id="seg-who" role="group" aria-label="질문 내는 사람">
+      <button type="button" data-v="char">캐릭터가 내기</button>
+      <button type="button" data-v="me">내가 내기</button>
+    </div>
+    <div class="fields" id="f-char" style="margin-top:12px">
+      <label class="field">문제 수
+        <select id="o-n"><option value="5">5개</option><option value="8">8개</option><option value="10">10개</option><option value="12">12개</option></select></label>
+      <label class="field">주제
+        <select id="o-theme"><option value="">알아서</option><option>연애·설렘</option><option>일상·취향</option><option>극한 선택 (매운맛)</option><option>우리 둘 사이</option><option>세계관 속 상황</option><option>진지한 가치관</option></select></label>
+    </div>
+    <div id="f-me" hidden>
+      <textarea id="o-custom" rows="5" aria-label="내가 낼 질문" placeholder="한 줄에 하나씩, vs로 나눠 주세요.&#10;짜장면 vs 짬뽕&#10;평생 여름 vs 평생 겨울"></textarea>
+      <p class="note" id="custom-n"></p>
+    </div>
+    <div style="margin-top:8px">
+      <label class="check"><input id="o-react" type="checkbox" checked><span>반응 대사 받기 <small>같을 때·다를 때</small></span></label>
+      <label class="check"><input id="o-guess" type="checkbox"><span>내 선택 맞혀 보게 하기</span></label>
+    </div>
+    <label class="field" style="margin-top:8px">내 이름 (PC)<input id="o-me" maxlength="24" placeholder="비워 두면 답에 적힌 이름" autocomplete="off"></label>
+  </section>
+  <section class="step" aria-labelledby="h-ooc">
+    <div class="ooc-head">
+      <h2 id="h-ooc"><span class="num">2</span>OOC 보내기</h2>
+      <button type="button" class="btn sm main" id="btn-copy"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 3.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h.5"/></svg><span class="lbl">복사</span></button>
+    </div>
+    <details>
+      <summary id="ooc-sum">문구 보기</summary>
+      <textarea id="ooc-box" class="ooc-box" rows="14" readonly aria-label="OOC 문구 (읽기 전용)"></textarea>
+    </details>
+  </section>
+  <section class="step" aria-labelledby="h-paste">
+    <h2 id="h-paste"><span class="num">3</span>받은 답 붙여넣기</h2>
+    <textarea id="paste" rows="6" placeholder="캐릭터가 보낸 답을 통째로 붙여넣어 주세요. 지문이나 대사가 섞여 있어도 괜찮아요." aria-label="받은 답"></textarea>
+    <div class="acts">
+      <button type="button" class="btn main" id="btn-go">게임판에 올리기</button>
+      <button type="button" class="btn ghost" id="btn-clear">비우기</button>
+    </div>
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+  </section>
+  <p class="note">서버 없이 이 브라우저에만 저장돼요.</p>
+ </aside>
+
+ <main class="res" aria-label="밸런스 게임판">
+  <div class="hist" id="hist" role="group" aria-label="받은 게임 목록" hidden></div>
+  <section class="stage card" id="stage">
+    <div class="stop">
+      <h2 id="g-title"></h2>
+      <div class="seg" id="seg-mode" role="group" aria-label="보는 방식"><button type="button" data-v="play">같이 고르기</button><button type="button" data-v="view">답만 보기</button></div>
+    </div>
+    <nav class="dots" id="dots" aria-label="문제 이동"></nav>
+
+    <div id="v-play" style="display:contents">
+      <div class="qhead"><span class="qno" id="q-no"></span><p class="qtx" id="q-tx"></p></div>
+      <div class="duel" id="duel">
+        <button type="button" class="tile a" id="t-a"><span class="lt">A</span><span id="t-a-x"></span><span class="tags" id="t-a-g"></span></button>
+        <button type="button" class="tile b" id="t-b"><span class="lt">B</span><span id="t-b-x"></span><span class="tags" id="t-b-g"></span></button>
+        <div class="vs" id="vs" aria-hidden="true">VS</div>
+      </div>
+      <div class="reveal" id="reveal" aria-live="polite"></div>
+      <div class="nav">
+        <span class="k">← → 키로 고르고, Enter로 넘겨요</span>
+        <button type="button" class="btn ghost" id="btn-prev">이전</button>
+        <button type="button" class="btn main" id="btn-next">다음 문제</button>
+      </div>
+    </div>
+
+    <div id="v-end" class="end" hidden>
+      <div class="score" id="e-score"></div>
+      <div class="say" id="e-say"></div>
+      <div class="list" id="e-list"></div>
+      <div class="acts">
+        <button type="button" class="btn main" id="btn-tell">내 선택 캐릭터에게 알려주기</button>
+        <button type="button" class="btn" id="btn-again">다시 하기</button>
+        <button type="button" class="btn ghost" id="btn-back">마지막 문제로</button>
+      </div>
+      <details id="tell-d" hidden>
+        <summary>보낼 문구 보기</summary>
+        <textarea id="tell-box" rows="8" readonly aria-label="내 선택을 알려줄 OOC"></textarea>
+      </details>
+    </div>
+
+    <div class="save">
+      <span id="save-hint">이미지로 저장</span>
+      <button type="button" class="btn sm" id="btn-png"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2.5"/><circle cx="6" cy="6.5" r="1.3"/><path d="M2.5 12l3.5-3.5 2.5 2.5 2-2 3 3"/></svg><span class="lbl">PNG</span></button>
+      <button type="button" class="btn sm" id="btn-gif"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2.5"/><path d="M6.5 5.8v4.4L10.2 8z"/></svg><span class="lbl">GIF</span></button>
+    </div>
+  </section>
+ </main>
+</div>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlg-t">
+  <div class="dlg">
+    <div class="dh"><h3 id="dlg-t">이미지 저장</h3><button type="button" class="x" id="dlg-x" aria-label="닫기">×</button></div>
+    <img class="pv" id="dlg-img" alt="저장할 이미지 미리보기">
+    <p class="note" id="dlg-note"></p>
+    <div class="acts"><button type="button" class="btn main" id="dlg-save">저장하기</button><button type="button" class="btn ghost" id="dlg-close">닫기</button></div>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
